@@ -150,7 +150,7 @@ function MarketMonitor({ onSymbolClick }) {
                             {indices.map(idx => (
                                 <tr key={idx.symbol} className="hover:bg-white/[0.015] transition-colors">
                                     <td className="py-2.5 text-xs font-semibold text-zinc-300">{idx.name}</td>
-                                    <td className="py-2.5 text-right text-[11px] font-mono text-zinc-400 tabular-nums">{idx.price.toLocaleString()}</td>
+                                    <td className="py-2.5 text-right text-[11px] font-mono text-zinc-400 tabular-nums">{idx.price?.toLocaleString() ?? 'N/A'}</td>
                                     <td className={`py-2.5 text-right text-[11px] font-bold tabular-nums ${pctColor(idx.change_1d)}`}>{pctSign(idx.change_1d)}%</td>
                                     <td className={`py-2.5 text-right text-[11px] font-medium tabular-nums ${idx.vs_50dma >= 0 ? 'text-indigo-400' : 'text-zinc-500'}`}>{pctSign(idx.vs_50dma)}%</td>
                                     <td className="py-2.5 text-right text-[11px] font-medium tabular-nums text-zinc-500">
