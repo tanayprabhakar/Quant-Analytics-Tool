@@ -354,20 +354,26 @@ def get_advanced_market_monitor(engine: Engine) -> Dict:
             
             last_price = float(df["close"].iloc[-1])
             prev_price = float(df["close"].iloc[-2]) if len(df) > 1 else last_price
-            ret_1d = (last_price / prev_price) - 1
+            
+            import math
+            def safe_round(val, ndigits=2):
+                if pd.isna(val) or math.isnan(val): return None
+                return round(float(val), ndigits)
+
+            ret_1d = (last_price / prev_price) - 1 if prev_price else None
             
             ma_50 = float(df["close"].rolling(50, min_periods=50).mean().iloc[-1]) if len(df) >= 50 else last_price
             
             high_52w = float(df["high"].max())
-            dist_high = (last_price / high_52w) - 1
+            dist_high = (last_price / high_52w) - 1 if high_52w else None
             
             index_stats.append({
                 "name": name,
                 "symbol": sym,
-                "price": round(last_price, 2),
-                "change_1d": round(ret_1d * 100, 2),
-                "vs_50dma": round(((last_price / ma_50) - 1) * 100, 2),
-                "dist_52w_high": round(dist_high * 100, 2)
+                "price": safe_round(last_price),
+                "change_1d": safe_round(ret_1d * 100) if ret_1d is not None else None,
+                "vs_50dma": safe_round(((last_price / ma_50) - 1) * 100) if ma_50 and not pd.isna(ma_50) else None,
+                "dist_52w_high": safe_round(dist_high * 100) if dist_high is not None else None
             })
 
         # ── 2. Market Breadth & Sector Rotation (single query, universe-only) ──

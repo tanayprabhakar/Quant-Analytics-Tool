@@ -60,7 +60,7 @@ CACHE_TTL_SEC = int(os.getenv("CACHE_TTL_SEC", 120))
 UNIVERSE_PATH = os.getenv("UNIVERSE_PATH", "../universe.csv")
 DATABASE_URL = os.getenv("DATABASE_URL")
 API_KEY = os.getenv("API_KEY", "")
-CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,https://quant-analytics-tool.vercel.app").split(",")
 ENV = os.getenv("ENV", "development")
 
 # Symbol validation regex
@@ -595,7 +595,7 @@ def get_history(
         if "Dividends" not in df.columns:
             df["Dividends"] = 0.0
         
-        df = df.replace({np.nan: None})
+        df = df.where(pd.notnull(df), None)
         
         result = df[["Date", "Open", "High", "Low", "Close", "Volume", "Dividends"]].to_dict(orient="records")
         
