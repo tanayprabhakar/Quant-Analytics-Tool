@@ -595,7 +595,8 @@ def get_history(
         if "Dividends" not in df.columns:
             df["Dividends"] = 0.0
         
-        df = df.where(pd.notnull(df), None)
+        # A day without a price can't be plotted, and NaN can't be sent as JSON
+        df = df.dropna(subset=["Open", "High", "Low", "Close"]).fillna({"Volume": 0, "Dividends": 0.0})
         
         result = df[["Date", "Open", "High", "Low", "Close", "Volume", "Dividends"]].to_dict(orient="records")
         
