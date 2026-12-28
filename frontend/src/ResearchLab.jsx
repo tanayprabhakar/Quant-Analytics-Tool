@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Activity, Play, Plus, X, RefreshCw, TrendingUp, Shield, DollarSign } from 'lucide-react';
-import Plot from 'react-plotly.js';
+import Plot from './components/Plot';
 
 const API = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 const API_KEY = import.meta.env.VITE_API_KEY || '';
@@ -55,6 +55,7 @@ const ResearchLab = () => {
     const pDate = (d) => { const p = d.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; };
 
     const strats = results?.strategies?.filter(s => !s.error) || [];
+    const failed = results?.strategies?.filter(s => s.error) || [];
 
     // ── Interpretation ──
     const interpretation = useMemo(() => {
@@ -126,6 +127,10 @@ const ResearchLab = () => {
             </div>
 
             {error && <div className="bg-rose-500/10 border border-rose-500/20 p-3 rounded-lg text-rose-400 text-xs">{error}</div>}
+
+            {failed.map((s, i) => (
+                <div key={i} className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-lg text-amber-400 text-xs"><span className="font-bold">{s.name}</span>: {s.error}</div>
+            ))}
 
             {strats.length > 0 && (<>
                 {/* Summary Metrics Table */}
@@ -228,10 +233,11 @@ const ResearchLab = () => {
                     </div>
                 </div>
                 {heatmapData && (() => {
+                    if (heatmapData.rows.every(r => r.error)) return <p className="text-amber-400 text-xs text-center py-6">{heatmapData.rows[0]?.error}</p>;
                     const lbs = heatmapData.lookbacks;
                     const tns = heatmapData.top_ns;
-                    const z = lbs.map(lb => tns.map(tn => { const r = heatmapData.rows.find(x => x.lookback === lb && x.top_n === tn); return r ? r.sharpe : 0; }));
-                    return <div style={{ width: '100%', height: 280 }}><Plot data={[{ z, x: tns.map(t => `Top ${t}`), y: lbs.map(l => `${l}D`), type: 'heatmap', colorscale: [[0, '#450a0a'], [0.5, '#1c1917'], [1, '#052e16']], text: z.map(row => row.map(v => v.toFixed(2))), texttemplate: '%{text}', textfont: { color: '#e4e4e7', size: 12 }, hoverinfo: 'z' }]} layout={{ ...DARK_LAYOUT, height: 280, title: { text: `Sharpe Ratio: ${heatFactor}`, font: { color: '#e4e4e7', size: 11 } }, xaxis: { ...DARK_LAYOUT.xaxis, title: 'Top N' }, yaxis: { ...DARK_LAYOUT.yaxis, title: 'Lookback', tickformat: '' } }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} /></div>;
+                    const z = lbs.map(lb => tns.map(tn => { const r = heatmapData.rows.find(x => x.lookback === lb && x.top_n === tn); return r ? r.sharpe : null; }));
+                    return <div style={{ width: '100%', height: 280 }}><Plot data={[{ z, x: tns.map(t => `Top ${t}`), y: lbs.map(l => `${l}D`), type: 'heatmap', colorscale: [[0, '#450a0a'], [0.5, '#1c1917'], [1, '#052e16']], text: z.map(row => row.map(v => v == null ? '' : v.toFixed(2))), texttemplate: '%{text}', textfont: { color: '#e4e4e7', size: 12 }, hoverinfo: 'z' }]} layout={{ ...DARK_LAYOUT, height: 280, title: { text: `Sharpe Ratio: ${heatFactor}`, font: { color: '#e4e4e7', size: 11 } }, xaxis: { ...DARK_LAYOUT.xaxis, title: 'Top N' }, yaxis: { ...DARK_LAYOUT.yaxis, title: 'Lookback', tickformat: '' } }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} /></div>;
                 })()}
                 {!heatmapData && !heatLoading && <p className="text-zinc-700 text-[10px] text-center py-6">Click Generate to run parameter sweep</p>}
             </div>

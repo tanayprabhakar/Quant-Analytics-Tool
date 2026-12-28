@@ -79,3 +79,17 @@ def test_indices_are_not_bought(run):
 
     for growth in run(prices):
         assert growth == pytest.approx(held.iloc[-1] / held.iloc[0], rel=0.003)
+
+
+def test_value_says_when_there_are_no_fundamentals(monkeypatch):
+    prices = price_panel({"A": 0.001, "B": 0.0005})
+    fundamentals = pd.DataFrame(
+        {"symbol": ["A"], "as_of_date": pd.to_datetime(["2026-03-13"]), "pe_ratio": [12.0], "market_cap": [1.0]}
+    )
+    monkeypatch.setattr(research_analytics.BacktestEngine, "fetch_data", lambda *a: (prices, fundamentals))
+    params = {"factor": "value", "top_n": 1, "start": "2021-01-01", "end": "2022-12-30"}
+
+    assert "13-03-2026" in research_analytics.do_backtest(None, params)["error"]
+
+    fundamentals["as_of_date"] = pd.Timestamp("2021-06-01")
+    assert "error" not in research_analytics.do_backtest(None, params)

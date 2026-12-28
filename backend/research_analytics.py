@@ -137,6 +137,14 @@ class BacktestEngine:
                         turnover_list.append(changed / total if total > 0 else 0)
                     prev_selected = cur_set
 
+            if not prev_selected:
+                if factor == "value":
+                    if fundamentals.empty:
+                        return {"error": "No data: the value strategy needs company fundamentals, and none are saved yet."}
+                    first = fundamentals["as_of_date"].min().strftime("%d-%m-%Y")
+                    return {"error": f"No data: the value strategy needs company fundamentals, which are only saved from {first}."}
+                return {"error": "No data: there is not enough price history for these dates."}
+
             weights = weights.ffill().fillna(0.0)
             weights = weights.shift(1).fillna(0.0)
             weights = weights[(weights.index >= start_date) & (weights.index <= end_date)]
@@ -341,6 +349,6 @@ def run_heatmap(engine, factor, lookbacks, top_ns, start, end, rebalance="monthl
                     "max_dd": res["summary"]["max_drawdown"],
                 })
             else:
-                rows.append({"lookback": lb, "top_n": tn, "sharpe": 0, "cagr": 0, "max_dd": 0})
+                rows.append({"lookback": lb, "top_n": tn, "sharpe": None, "cagr": None, "max_dd": None, "error": res["error"]})
 
     return {"factor": factor, "rows": rows, "lookbacks": lookbacks, "top_ns": top_ns}
