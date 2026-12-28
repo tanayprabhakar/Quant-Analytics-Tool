@@ -186,7 +186,7 @@ function App() {
             <header className="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row justify-between items-center gap-6">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight text-white">
-                        College OpenBB India
+                        Quant Analytics Tool
                     </h1>
                     <p className="text-zinc-400 text-sm mt-1 font-medium">Quantitative Momentum Screener &amp; Backtester</p>
                 </div>

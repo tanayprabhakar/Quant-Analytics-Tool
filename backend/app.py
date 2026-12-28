@@ -135,7 +135,7 @@ cache = TTLCache()
 
 # 5. App Setup
 app = FastAPI(
-    title="College OpenBB India API",
+    title="Quant Analytics Tool API",
     docs_url=None if ENV == "production" else "/docs",
     redoc_url=None if ENV == "production" else "/redoc",
     openapi_url=None if ENV == "production" else "/openapi.json",
