@@ -74,8 +74,12 @@ class BacktestEngine:
             freq = freq_map.get(rebalance_freq, "ME")
             rebal_dates = pd.date_range(start=start_date, end=end_date, freq=freq)
 
-            weights = pd.DataFrame(index=prices.index, columns=prices.columns).fillna(0.0)
-            sim_prices = prices[prices.index >= (start_date - timedelta(days=lookback * 2))]
+            # Indices are stored next to the stocks, but only stocks can be bought
+            stocks = [c for c in prices.columns if not str(c).startswith("^")]
+
+            # NaN between rebalances, so that ffill carries the weights forward
+            weights = pd.DataFrame(np.nan, index=prices.index, columns=stocks)
+            sim_prices = prices.loc[prices.index >= (start_date - timedelta(days=lookback * 2)), stocks]
 
             active_dates = [d for d in rebal_dates if d >= start_date]
             if not active_dates and start_date < end_date:
@@ -117,11 +121,11 @@ class BacktestEngine:
                             pe = pe[pe > 0]
                             selected = pe.sort_values(ascending=True).head(top_n).index.tolist()
 
-                valid_selected = [s for s in selected if s in prices.columns]
+                valid_selected = [s for s in selected if s in weights.columns]
 
                 if valid_selected:
                     w = 1.0 / len(valid_selected)
-                    new_w = pd.Series(0.0, index=prices.columns)
+                    new_w = pd.Series(0.0, index=weights.columns)
                     new_w.loc[valid_selected] = w
                     weights.loc[obs_date] = new_w
 
@@ -133,10 +137,10 @@ class BacktestEngine:
                         turnover_list.append(changed / total if total > 0 else 0)
                     prev_selected = cur_set
 
-            weights = weights.replace(0.0, np.nan).ffill().fillna(0.0)
+            weights = weights.ffill().fillna(0.0)
             weights = weights.shift(1).fillna(0.0)
             weights = weights[(weights.index >= start_date) & (weights.index <= end_date)]
-            sim_daily_prices = prices[(prices.index >= start_date) & (prices.index <= end_date)]
+            sim_daily_prices = prices.loc[(prices.index >= start_date) & (prices.index <= end_date), stocks]
 
             common_idx = weights.index.intersection(sim_daily_prices.index)
             weights = weights.loc[common_idx]

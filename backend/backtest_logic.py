@@ -122,6 +122,8 @@ def run_backtest_momentum(
     
     # Let's just fetch everything for simplicity unless performance hit is huge (unlikely for <5000 rows)
     prices = fetch_price_panel(engine) 
+    # Indices are stored next to the stocks, but only stocks can be bought
+    prices = prices[[c for c in prices.columns if not str(c).startswith("^")]]
     
     if prices.empty:
         raise ValueError("No price data found in database. Run momentum endpoint to populate.")
@@ -199,7 +201,8 @@ def run_backtest_momentum(
     # Implementing rigorous "Buy and Hold" for the month (weights drift) is better but "Recalculate daily" (fixed weights) is often accepted as "Daily Rebalancing".
     # Req: "Rebalance frequency: Monthly". This implies Buy-Hold between months.
     
-    weights_df = pd.DataFrame(0.0, index=prices.index, columns=prices.columns)
+    # NaN between rebalances, so that ffill carries the weights forward
+    weights_df = pd.DataFrame(np.nan, index=prices.index, columns=prices.columns)
     
     for date in rebalance_dates:
         if date not in momentum_df.index: continue
@@ -225,6 +228,7 @@ def run_backtest_momentum(
         w = 1.0 / len(top_stocks) # Equal weight - fully invested
         
         # Set weights for this date
+        weights_df.loc[date] = 0.0
         weights_df.loc[date, top_stocks] = w
         rebalance_count += 1
         
@@ -242,7 +246,7 @@ def run_backtest_momentum(
     # For Phase 5 "Standard Metric" quality, ffill is usually acceptable unless "Drift" is strictly required. 
     # Let's stick to ffill for robustness and simplicity of code vs "Share tracking". 
     
-    weights_df = weights_df.ffill()
+    weights_df = weights_df.ffill().fillna(0.0)
     
     # Shift weights by 1 day! 
     # Signals calculated on Day T Close are executed/active for Day T+1 Returns.
