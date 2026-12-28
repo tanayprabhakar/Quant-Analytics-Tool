@@ -62,7 +62,7 @@ Then open http://localhost:5173. API docs are at http://localhost:8000/docs.
 
 ## Tests
 
-The backtests are checked against made-up prices where the right answer is known.
+The backtests are checked against made-up prices where the right answer is known. Install the backend first.
 
 ```bash
 pip install pytest
