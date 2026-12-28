@@ -12,7 +12,7 @@
     "dependencies": {
         "lightweight-charts": "^5.1.0",
         "lucide-react": "^0.562.0",
-        "plotly.js": "^2.27.0",
+        "plotly.js": "npm:plotly.js-cartesian-dist-min@^2.35.3",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
         "react-plotly.js": "^2.6.0"
@@ -28,6 +28,6 @@
         "eslint-plugin-react-refresh": "^0.4.5",
         "postcss": "^8.5.6",
         "tailwindcss": "^3.4.17",
-        "vite": "^5.0.8"
+        "vite": "^6.4.6"
     }
 }

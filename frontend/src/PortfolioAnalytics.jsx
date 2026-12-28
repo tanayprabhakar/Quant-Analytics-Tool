@@ -4,7 +4,7 @@ import {
     PieChart, Plus, Trash2, Play,
     TrendingUp, TrendingDown, Layers, Activity
 } from 'lucide-react';
-import Plot from 'react-plotly.js';
+import Plot from './components/Plot';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 const API_KEY = import.meta.env.VITE_API_KEY || '';

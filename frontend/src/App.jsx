@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import Plot from 'react-plotly.js';
+import Plot from './components/Plot';
 import MarketMonitor from './MarketMonitor';
 import SecurityWorkbench from './SecurityWorkbench';
 import Screeners from './Screeners';
