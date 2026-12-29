@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Activity, Play, Plus, X, RefreshCw, TrendingUp, Shield, DollarSign } from 'lucide-react';
 import Plot from './components/Plot';
+import { toIsoDate } from './dates';
 
 const API = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 const API_KEY = import.meta.env.VITE_API_KEY || '';
@@ -50,9 +51,6 @@ const ResearchLab = () => {
         } catch (e) { setError(e.message); }
         finally { setHeatLoading(false); }
     };
-
-    // Parse date strings DD-MM-YYYY to YYYY-MM-DD for Plotly
-    const pDate = (d) => { const p = d.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; };
 
     const strats = results?.strategies?.filter(s => !s.error) || [];
     const failed = results?.strategies?.filter(s => s.error) || [];
@@ -159,9 +157,9 @@ const ResearchLab = () => {
                 <div className="bg-zinc-900/30 border border-white/[0.06] rounded-xl p-2">
                     <div style={{ width: '100%', height: 350 }}>
                     <Plot data={[
-                        ...strats.map(s => ({ x: s.equity_curve.map(d => pDate(d.date)), y: s.equity_curve.map(d => d.portfolio), type: 'scatter', mode: 'lines', name: s.name, line: { color: s.color, width: 2 } })),
-                        ...(strats[0]?.nifty_curve?.length ? [{ x: strats[0].nifty_curve.map(d => pDate(d.date)), y: strats[0].nifty_curve.map(d => d.value), type: 'scatter', mode: 'lines', name: 'NIFTY 50', line: { color: '#ffffff', width: 1.5, dash: 'dot' } }] : []),
-                        { x: strats[0].equity_curve.map(d => pDate(d.date)), y: strats[0].equity_curve.map(d => d.benchmark), type: 'scatter', mode: 'lines', name: 'Equal Weight', line: { color: '#71717a', width: 1, dash: 'dash' } },
+                        ...strats.map(s => ({ x: s.equity_curve.map(d => toIsoDate(d.date)), y: s.equity_curve.map(d => d.portfolio), type: 'scatter', mode: 'lines', name: s.name, line: { color: s.color, width: 2 } })),
+                        ...(strats[0]?.nifty_curve?.length ? [{ x: strats[0].nifty_curve.map(d => toIsoDate(d.date)), y: strats[0].nifty_curve.map(d => d.value), type: 'scatter', mode: 'lines', name: 'NIFTY 50', line: { color: '#ffffff', width: 1.5, dash: 'dot' } }] : []),
+                        { x: strats[0].equity_curve.map(d => toIsoDate(d.date)), y: strats[0].equity_curve.map(d => d.benchmark), type: 'scatter', mode: 'lines', name: 'Equal Weight', line: { color: '#71717a', width: 1, dash: 'dash' } },
                     ]} layout={{ ...DARK_LAYOUT, height: 350, title: { text: 'Equity Curves', font: { color: '#e4e4e7', size: 12 } } }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} />
                     </div>
                 </div>
@@ -170,12 +168,12 @@ const ResearchLab = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div className="bg-zinc-900/30 border border-white/[0.06] rounded-xl p-2">
                         <div style={{ width: '100%', height: 240 }}>
-                        <Plot data={strats.map(s => ({ x: s.drawdown_curve.map(d => pDate(d.date)), y: s.drawdown_curve.map(d => d.dd), type: 'scatter', mode: 'lines', name: s.name, line: { color: s.color, width: 1.5 }, fill: 'tozeroy', fillcolor: s.color + '10' }))} layout={{ ...DARK_LAYOUT, height: 240, title: { text: 'Drawdown', font: { color: '#e4e4e7', size: 11 } }, yaxis: { ...DARK_LAYOUT.yaxis, tickformat: '.0%' } }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} />
+                        <Plot data={strats.map(s => ({ x: s.drawdown_curve.map(d => toIsoDate(d.date)), y: s.drawdown_curve.map(d => d.dd), type: 'scatter', mode: 'lines', name: s.name, line: { color: s.color, width: 1.5 }, fill: 'tozeroy', fillcolor: s.color + '10' }))} layout={{ ...DARK_LAYOUT, height: 240, title: { text: 'Drawdown', font: { color: '#e4e4e7', size: 11 } }, yaxis: { ...DARK_LAYOUT.yaxis, tickformat: '.0%' } }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} />
                         </div>
                     </div>
                     <div className="bg-zinc-900/30 border border-white/[0.06] rounded-xl p-2">
                         <div style={{ width: '100%', height: 240 }}>
-                        <Plot data={strats.filter(s => s.rolling_sharpe?.length).map(s => ({ x: s.rolling_sharpe.map(d => pDate(d.date)), y: s.rolling_sharpe.map(d => d.sharpe), type: 'scatter', mode: 'lines', name: s.name, line: { color: s.color, width: 1.5 } }))} layout={{ ...DARK_LAYOUT, height: 240, title: { text: 'Rolling Sharpe (6M)', font: { color: '#e4e4e7', size: 11 } }, shapes: [{ type: 'line', x0: 0, x1: 1, xref: 'paper', y0: 0, y1: 0, line: { color: '#3f3f46', width: 1, dash: 'dash' } }] }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} />
+                        <Plot data={strats.filter(s => s.rolling_sharpe?.length).map(s => ({ x: s.rolling_sharpe.map(d => toIsoDate(d.date)), y: s.rolling_sharpe.map(d => d.sharpe), type: 'scatter', mode: 'lines', name: s.name, line: { color: s.color, width: 1.5 } }))} layout={{ ...DARK_LAYOUT, height: 240, title: { text: 'Rolling Sharpe (6M)', font: { color: '#e4e4e7', size: 11 } }, shapes: [{ type: 'line', x0: 0, x1: 1, xref: 'paper', y0: 0, y1: 0, line: { color: '#3f3f46', width: 1, dash: 'dash' } }] }} useResizeHandler={true} style={{ width: '100%', height: '100%' }} config={{ displayModeBar: false }} />
                         </div>
                     </div>
                 </div>

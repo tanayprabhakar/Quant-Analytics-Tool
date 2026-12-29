@@ -5,6 +5,7 @@ import {
     TrendingUp, TrendingDown, Layers, Activity
 } from 'lucide-react';
 import Plot from './components/Plot';
+import { toIsoDate } from './dates';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 const API_KEY = import.meta.env.VITE_API_KEY || '';
@@ -76,7 +77,7 @@ const PortfolioAnalytics = () => {
         if (!result) return [];
         return [
             {
-                x: result.equity_curve.map(d => d.date),
+                x: result.equity_curve.map(d => toIsoDate(d.date)),
                 y: result.equity_curve.map(d => d.benchmark),
                 name: 'Benchmark (NIFTY)',
                 type: 'scatter',
@@ -84,7 +85,7 @@ const PortfolioAnalytics = () => {
                 line: { color: '#ffffff', dash: 'dot', width: 2 }
             },
             {
-                x: result.equity_curve.map(d => d.date),
+                x: result.equity_curve.map(d => toIsoDate(d.date)),
                 y: result.equity_curve.map(d => d.portfolio),
                 name: 'Portfolio',
                 type: 'scatter',
@@ -286,6 +287,7 @@ const PortfolioAnalytics = () => {
                                             plot_bgcolor: 'rgba(0,0,0,0)',
                                             font: { color: '#a1a1aa', size: 10 },
                                             margin: { t: 30, r: 10, l: 30, b: 30 },
+                                            yaxis: { automargin: true },
                                         }}
                                         style={{ width: '100%', height: '100%' }}
                                         config={{ displayModeBar: false }}
